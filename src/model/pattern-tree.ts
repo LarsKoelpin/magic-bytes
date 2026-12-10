@@ -64,11 +64,17 @@ export const add = (
   additionalInfo?: Info | undefined,
   offset?: number
 ) => {
+  const normalized = signature.map((e) => e.toLowerCase());
   if (pending !== null) {
-    pending.push([typename, signature, additionalInfo, offset]);
+    pending.push([
+      typename,
+      normalized,
+      additionalInfo && { ...additionalInfo },
+      offset,
+    ]);
     return;
   }
-  insert(typename, signature, additionalInfo, offset);
+  insert(typename, normalized, additionalInfo, offset);
 };
 
 add("gif", ["0x47", "0x49", "0x46", "0x38", "0x37", "0x61"], {
@@ -1395,11 +1401,12 @@ add(
 
 export const createTree = (): Tree => {
   if (pending !== null) {
-    const entries = pending;
-    pending = null;
-    for (const [typename, signature, additionalInfo, offset] of entries) {
+    while (pending.length > 0) {
+      const [typename, signature, additionalInfo, offset] = pending[0];
       insert(typename, signature, additionalInfo, offset);
+      pending.shift();
     }
+    pending = null;
   }
   return tree as Tree;
 };

@@ -471,4 +471,25 @@ describe("Tests the public API", () => {
       ).toEqual(["png", "apng"]);
     });
   });
+
+  it("validates and copies arguments passed to register before detection", () => {
+    jest.isolateModules(() => {
+      const fresh = require("./index");
+      expect(() => fresh.register("bad", [0xaa])).toThrow();
+
+      const sig = ["0xaa", "0xbb", "0xcc", "0xdd"];
+      const info = { mime: "application/x-test", extension: "tst" };
+      fresh.register("mutatedCustom", sig, info);
+      sig[0] = "0x00";
+      info.mime = "application/x-changed";
+
+      expect(fresh.filetypeinfo([0xaa, 0xbb, 0xcc, 0xdd])).toEqual([
+        {
+          typename: "mutatedCustom",
+          mime: "application/x-test",
+          extension: "tst",
+        },
+      ]);
+    });
+  });
 });
