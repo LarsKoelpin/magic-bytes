@@ -9,8 +9,11 @@ let tree: Tree = {
 
 type TypeName = string;
 type Signature = string[];
+type Entry = [TypeName, Signature, Info | undefined, number | undefined];
 
-export const add = (
+let pending: Entry[] | null = [];
+
+const insert = (
   typename: TypeName,
   signature: Signature,
   additionalInfo?: Info | undefined,
@@ -53,6 +56,19 @@ export const add = (
       );
     }
   }
+};
+
+export const add = (
+  typename: TypeName,
+  signature: Signature,
+  additionalInfo?: Info | undefined,
+  offset?: number
+) => {
+  if (pending !== null) {
+    pending.push([typename, signature, additionalInfo, offset]);
+    return;
+  }
+  insert(typename, signature, additionalInfo, offset);
 };
 
 add("gif", ["0x47", "0x49", "0x46", "0x38", "0x37", "0x61"], {
@@ -1377,5 +1393,14 @@ add(
   4
 );
 
-export const createTree = (): Tree => tree as Tree;
-export default (): Tree => tree as Tree;
+export const createTree = (): Tree => {
+  if (pending !== null) {
+    const entries = pending;
+    pending = null;
+    for (const [typename, signature, additionalInfo, offset] of entries) {
+      insert(typename, signature, additionalInfo, offset);
+    }
+  }
+  return tree as Tree;
+};
+export default createTree;
