@@ -438,4 +438,98 @@ describe("Tests the public API", () => {
     const result = filetypemime(file);
     expect(result).toContain("audio/flac");
   });
+
+  describe("svg with XML prolog or DOCTYPE", () => {
+    const toBytes = (text: string) => [...Buffer.from(text)];
+
+    it("detects svg with <?xml and <!DOCTYPE svg", () => {
+      const svg =
+        '<?xml version="1.0" standalone="no"?>\n' +
+        '<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">\n\n' +
+        '<svg version="1.1" xmlns="http://www.w3.org/2000/svg"></svg>';
+      expect(filetypemime(toBytes(svg))).toEqual([
+        "application/xml",
+        "image/svg+xml",
+      ]);
+    });
+
+    it("detects svg with <?xml and comment", () => {
+      const svg = '<?xml version="1.0"?>\n<!-- generated -->\n<svg></svg>';
+      expect(filetypemime(toBytes(svg))).toEqual([
+        "application/xml",
+        "image/svg+xml",
+      ]);
+    });
+
+    it("detects svg with only <!DOCTYPE svg", () => {
+      const svg = '<!DOCTYPE svg>\n<svg xmlns="http://www.w3.org/2000/svg"/>';
+      expect(filetypemime(toBytes(svg))).toEqual(["image/svg+xml"]);
+    });
+
+    it("does not detect non-svg xml or html containing inline svg", () => {
+      const xml = '<?xml version="1.0"?><root><svg/></root>';
+      const html = "<!DOCTYPE html><html><body><svg></svg></body></html>";
+      expect(filetypemime(toBytes(xml))).toEqual(["application/xml"]);
+      expect(filetypemime(toBytes(html))).toEqual([]);
+    });
+  });
+
+  describe("signature false positives", () => {
+    const toBytes = (text: string) => [...Buffer.from(text)];
+
+    it("detects text BOMs as txt and not class", () => {
+      expect(filetypename([0xef, 0xbb, 0xbf, ...toBytes("hello")])).toEqual([
+        "txt",
+      ]);
+      expect(filetypename([0xff, 0xfe, 0x68, 0x00, 0x69, 0x00])).toEqual([
+        "txt",
+      ]);
+      expect(
+        filetypename([0xff, 0xfe, 0x00, 0x00, 0x68, 0x00, 0x00, 0x00])
+      ).toEqual(["txt"]);
+    });
+
+    it("detects Java class and Mach-O binaries separately", () => {
+      expect(
+        filetypename([0xca, 0xfe, 0xba, 0xbe, 0x00, 0x00, 0x00, 0x41])
+      ).toEqual(["class"]);
+      expect(
+        filetypename([0xfe, 0xed, 0xfa, 0xce, 0x00, 0x00, 0x00, 0x07])
+      ).toEqual(["Mach-O"]);
+      expect(
+        filetypename([0xfe, 0xed, 0xfa, 0xcf, 0x01, 0x00, 0x00, 0x07])
+      ).toEqual(["Mach-O"]);
+      expect(
+        filetypename([0xce, 0xfa, 0xed, 0xfe, 0x07, 0x00, 0x00, 0x00])
+      ).toEqual(["Mach-O"]);
+      expect(
+        filetypename([0xcf, 0xfa, 0xed, 0xfe, 0x07, 0x00, 0x00, 0x01])
+      ).toEqual(["Mach-O"]);
+    });
+
+    it("does not detect text starting with G as mpeg", () => {
+      expect(filetypename(toBytes("GET /index.html HTTP/1.1"))).toEqual([]);
+      expect(filetypename(toBytes("Git 2.19 Release Notes"))).toEqual([]);
+      expect(filetypename([0x00, 0x00, 0x01, 0xba])).toContain("mpeg");
+      expect(filetypename([0x00, 0x00, 0x01, 0xb3])).toContain("mpeg");
+    });
+
+    it("distinguishes ar archives from deb packages", () => {
+      expect(filetypename(toBytes("!<arch>\nhello.txt/      "))).toEqual([
+        "ar",
+      ]);
+      expect(filetypename(toBytes("!<arch>\ndebian-binary   "))).toEqual([
+        "deb",
+      ]);
+      expect(filetypemime(toBytes("!<arch>\ndebian-binary   "))).toEqual([
+        "application/vnd.debian.binary-package",
+      ]);
+    });
+
+    it("detects LZ4 frames as lz4", () => {
+      expect(
+        filetypename([0x04, 0x22, 0x4d, 0x18, 0x64, 0x40, 0xa7])
+      ).toEqual(["lz4"]);
+    });
+  });
 });

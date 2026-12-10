@@ -24,6 +24,9 @@ export const filetypeinfo = (
   if (tree.noOffset !== null) {
     found.push(...walkTree(0, bytes, tree.noOffset));
   }
+  if (isSvg(bytes)) {
+    found.push({ typename: "SVG", mime: "image/svg+xml", extension: "svg" });
+  }
   return unique(found);
 };
 
@@ -69,6 +72,49 @@ const walkTree = (
     }
     index += 1;
   }
+};
+
+const isSvg = (bytes: number[] | Uint8Array | Uint8ClampedArray): boolean => {
+  let i =
+    bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf ? 3 : 0;
+  const limit = Math.min(bytes.length, i + 1024);
+  while (
+    i < limit &&
+    (bytes[i] === 0x20 ||
+      bytes[i] === 0x09 ||
+      bytes[i] === 0x0a ||
+      bytes[i] === 0x0d)
+  ) {
+    i += 1;
+  }
+  if (i >= limit || bytes[i] !== 0x3c) {
+    return false;
+  }
+  let head = "";
+  for (let j = i; j < limit; j += 1) {
+    head += String.fromCharCode(bytes[j]);
+  }
+  let pos = 0;
+  while (pos < head.length) {
+    while (pos < head.length && /\s/.test(head[pos])) {
+      pos += 1;
+    }
+    const rest = head.slice(pos);
+    if (rest.startsWith("<?")) {
+      const end = head.indexOf("?>", pos + 2);
+      if (end === -1) return false;
+      pos = end + 2;
+    } else if (rest.startsWith("<!--")) {
+      const end = head.indexOf("-->", pos + 4);
+      if (end === -1) return false;
+      pos = end + 3;
+    } else if (/^<!doctype\s+/i.test(rest)) {
+      return /^<!doctype\s+svg(?=[\s>\[])/i.test(rest);
+    } else {
+      return /^<svg(?=[\s/>])/i.test(rest);
+    }
+  }
+  return false;
 };
 
 export default filetypeinfo;
