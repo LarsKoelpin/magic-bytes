@@ -27,7 +27,7 @@ export const filetypeinfo = (
   if (isSvg(bytes)) {
     found.unshift({ typename: "SVG", mime: "image/svg+xml", extension: "svg" });
   }
-  if (isMpegTs(bytes)) {
+  if (found.length === 0 && isMpegTs(bytes)) {
     found.push({ typename: "mpeg", mime: "video/mpeg", extension: "mpeg" });
   }
   return unique(found);
@@ -98,7 +98,7 @@ const isSvg = (bytes: number[] | Uint8Array | Uint8ClampedArray): boolean => {
   }
   let pos = 0;
   while (pos < head.length) {
-    while (pos < head.length && /\s/.test(head[pos])) {
+    while (pos < head.length && /[ \t\r\n]/.test(head[pos])) {
       pos += 1;
     }
     const rest = head.slice(pos);
@@ -110,10 +110,10 @@ const isSvg = (bytes: number[] | Uint8Array | Uint8ClampedArray): boolean => {
       const end = head.indexOf("-->", pos + 4);
       if (end === -1) return false;
       pos = end + 3;
-    } else if (/^<!doctype\s+/i.test(rest)) {
-      return /^<!doctype\s+svg(?=[\s>\[])/i.test(rest);
+    } else if (/^<!DOCTYPE[ \t\r\n]+/.test(rest)) {
+      return /^<!DOCTYPE[ \t\r\n]+svg(?=[ \t\r\n>\[])/.test(rest);
     } else {
-      return /^<svg(?=[\s/>])/i.test(rest);
+      return /^<svg(?=[ \t\r\n/>])/.test(rest);
     }
   }
   return false;

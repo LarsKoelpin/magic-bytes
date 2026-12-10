@@ -479,6 +479,15 @@ describe("Tests the public API", () => {
       const html = "<!DOCTYPE html><html><body><svg></svg></body></html>";
       expect(filetypemime(toBytes(xml))).toEqual(["application/xml"]);
       expect(filetypemime(toBytes(html))).toEqual([]);
+      expect(filetypemime(toBytes("<SVG></SVG>"))).toEqual([]);
+      expect(filetypemime(toBytes("<!doctype svg><svg/>"))).toEqual([]);
+      expect(
+        filetypemime([
+          ...toBytes('<?xml version="1.0"?>'),
+          0xa0,
+          ...toBytes("<svg/>"),
+        ])
+      ).toEqual(["application/xml"]);
     });
   });
 
@@ -528,6 +537,12 @@ describe("Tests the public API", () => {
       expect(filetypeinfo(ts)).toEqual([
         { typename: "mpeg", mime: "video/mpeg", extension: "mpeg" },
       ]);
+
+      const gifWithSyncBytes = new Uint8Array(564);
+      gifWithSyncBytes.set([0x47, 0x49, 0x46, 0x38, 0x39, 0x61]);
+      gifWithSyncBytes[188] = 0x47;
+      gifWithSyncBytes[376] = 0x47;
+      expect(filetypename(gifWithSyncBytes)).toEqual(["gif"]);
     });
 
     it("distinguishes ar archives from deb packages", () => {
@@ -542,10 +557,11 @@ describe("Tests the public API", () => {
       ]);
     });
 
-    it("detects LZ4 frames as lz4", () => {
-      expect(filetypename([0x04, 0x22, 0x4d, 0x18, 0x64, 0x40, 0xa7])).toEqual([
-        "lz4",
-      ]);
+    it("detects LZ4 frames as lz2 and lz4", () => {
+      const lz4 = [0x04, 0x22, 0x4d, 0x18, 0x64, 0x40, 0xa7];
+      expect(filetypename(lz4)).toEqual(["lz2", "lz4"]);
+      expect(filetypemime(lz4)).toEqual(["application/x-lz4"]);
+      expect(filetypeextension(lz4)).toEqual(["lz4"]);
     });
   });
 });

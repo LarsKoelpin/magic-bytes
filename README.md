@@ -39,6 +39,7 @@ txt files for example fall in this category.
 
 You don't have to load the whole file in memory. For validating a file uploaded to S3 using Lambda for example, it may be  
 enough to load the files first 100 bytes and validate against them.  This is especially useful for big files.
+Some formats need more leading bytes. Detection of `deb` needs 21 bytes, MPEG transport streams need 377 bytes, and SVGs with an XML prolog may need up to 1 KB.
 
 see examples for practical usage.
 
