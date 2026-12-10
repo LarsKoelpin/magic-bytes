@@ -25,7 +25,10 @@ export const filetypeinfo = (
     found.push(...walkTree(0, bytes, tree.noOffset));
   }
   if (isSvg(bytes)) {
-    found.push({ typename: "SVG", mime: "image/svg+xml", extension: "svg" });
+    found.unshift({ typename: "SVG", mime: "image/svg+xml", extension: "svg" });
+  }
+  if (isMpegTs(bytes)) {
+    found.push({ typename: "mpeg", mime: "video/mpeg", extension: "mpeg" });
   }
   return unique(found);
 };
@@ -75,8 +78,7 @@ const walkTree = (
 };
 
 const isSvg = (bytes: number[] | Uint8Array | Uint8ClampedArray): boolean => {
-  let i =
-    bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf ? 3 : 0;
+  let i = bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf ? 3 : 0;
   const limit = Math.min(bytes.length, i + 1024);
   while (
     i < limit &&
@@ -116,6 +118,12 @@ const isSvg = (bytes: number[] | Uint8Array | Uint8ClampedArray): boolean => {
   }
   return false;
 };
+
+const isMpegTs = (bytes: number[] | Uint8Array | Uint8ClampedArray): boolean =>
+  bytes.length > 376 &&
+  bytes[0] === 0x47 &&
+  bytes[188] === 0x47 &&
+  bytes[376] === 0x47;
 
 export default filetypeinfo;
 
