@@ -2,12 +2,10 @@ import { createTree, add } from "./model/pattern-tree";
 import { fromHex, toHex } from "./model/toHex";
 import { GuessedFile, Node, Tree, Info } from "./model/tree";
 
-const patternTree = createTree();
-
 export const filetypeinfo = (
   bytes: number[] | Uint8Array | Uint8ClampedArray
 ): GuessedFile[] => {
-  const tree: Tree = patternTree;
+  const tree: Tree = createTree();
   const found: GuessedFile[] = [];
   // Every offset is checked, and the offset-less patterns on top of them. A file
   // matching at one offset may well match at another one too - reporting only the
