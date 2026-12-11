@@ -438,4 +438,58 @@ describe("Tests the public API", () => {
     const result = filetypemime(file);
     expect(result).toContain("audio/flac");
   });
+
+  it("builds the pattern tree lazily on first use", () => {
+    jest.isolateModules(() => {
+      const treeModule = require("./model/tree");
+      const spy = jest.spyOn(treeModule, "createComplexNode");
+      const fresh = require("./index");
+
+      expect(spy).not.toHaveBeenCalled();
+      expect(
+        fresh.filetypename([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
+      ).toEqual(["png", "apng"]);
+      const callsAfterFirst = spy.mock.calls.length;
+      expect(callsAfterFirst).toBeGreaterThan(0);
+
+      fresh.filetypename([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+      expect(spy).toHaveBeenCalledTimes(callsAfterFirst);
+      spy.mockRestore();
+    });
+  });
+
+  it("initializes built-in types when register is called before detection", () => {
+    jest.isolateModules(() => {
+      const fresh = require("./index");
+      fresh.register("earlyCustom", ["0xaa", "0xbb", "0xcc", "0xdd"]);
+
+      expect(fresh.filetypename([0xaa, 0xbb, 0xcc, 0xdd])).toEqual([
+        "earlyCustom",
+      ]);
+      expect(
+        fresh.filetypename([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
+      ).toEqual(["png", "apng"]);
+    });
+  });
+
+  it("validates and copies arguments passed to register before detection", () => {
+    jest.isolateModules(() => {
+      const fresh = require("./index");
+      expect(() => fresh.register("bad", [0xaa])).toThrow();
+
+      const sig = ["0xaa", "0xbb", "0xcc", "0xdd"];
+      const info = { mime: "application/x-test", extension: "tst" };
+      fresh.register("mutatedCustom", sig, info);
+      sig[0] = "0x00";
+      info.mime = "application/x-changed";
+
+      expect(fresh.filetypeinfo([0xaa, 0xbb, 0xcc, 0xdd])).toEqual([
+        {
+          typename: "mutatedCustom",
+          mime: "application/x-test",
+          extension: "tst",
+        },
+      ]);
+    });
+  });
 });
