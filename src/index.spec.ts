@@ -617,5 +617,67 @@ describe("Tests the public API", () => {
       expect(filetypemime(lz4)).toEqual(["application/x-lz4"]);
       expect(filetypeextension(lz4)).toEqual(["lz4"]);
     });
+
+    it("detects pcap captures in microsecond and nanosecond byte orders", () => {
+      const expected = [
+        {
+          typename: "pcap",
+          mime: "application/vnd.tcpdump.pcap",
+          extension: "pcap",
+        },
+      ];
+      expect(filetypeinfo([0xd4, 0xc3, 0xb2, 0xa1, 0x02, 0x00])).toEqual(
+        expected
+      );
+      expect(filetypeinfo([0xa1, 0xb2, 0xc3, 0xd4, 0x00, 0x02])).toEqual(
+        expected
+      );
+      expect(filetypeinfo([0x4d, 0x3c, 0xb2, 0xa1, 0x02, 0x00])).toEqual(
+        expected
+      );
+      expect(filetypeinfo([0xa1, 0xb2, 0x3c, 0x4d, 0x00, 0x02])).toEqual(
+        expected
+      );
+    });
+
+    it("detects cfbf containers with doc, xls, ppt, msg, and msi", () => {
+      const cfbf = [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1];
+      expect(filetypename(cfbf)).toEqual([
+        "doc",
+        "xls",
+        "ppt",
+        "msg",
+        "msi",
+        "cfbf",
+      ]);
+      expect(filetypeextension(cfbf)).toEqual([
+        "doc",
+        "xls",
+        "ppt",
+        "msg",
+        "msi",
+      ]);
+      expect(filetypemime(cfbf)).toEqual([
+        "application/msword",
+        "application/vnd.ms-excel",
+        "application/vnd.ms-powerpoint",
+        "application/vnd.ms-outlook",
+        "application/x-msi",
+        "application/x-cfb",
+      ]);
+    });
+
+    it("detects still and animated AVIF without misidentifying as mp4", () => {
+      const still = getBytes("a.avif");
+      expect(filetypemime(still)).toEqual(["image/avif"]);
+      expect(filetypename(still)).not.toContain("mp4");
+
+      const sequence = [
+        0x00, 0x00, 0x00, 0x20, 0x66, 0x74, 0x79, 0x70, 0x61, 0x76, 0x69, 0x73,
+      ];
+      expect(filetypemime(sequence)).toEqual(["image/avif"]);
+      expect(filetypeextension(sequence)).toEqual(["avif"]);
+      expect(filetypename(sequence)).not.toContain("mp4");
+    });
   });
 });
