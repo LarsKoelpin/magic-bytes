@@ -975,7 +975,18 @@ add("ppt", ["0xD0", "0xCF", "0x11", "0xE0", "0xA1", "0xB1", "0x1A", "0xE1"], {
   mime: "application/vnd.ms-powerpoint",
   extension: "ppt",
 });
-add("msg", ["0xD0", "0xCF", "0x11", "0xE0", "0xA1", "0xB1", "0x1A", "0xE1"]);
+add("msg", ["0xD0", "0xCF", "0x11", "0xE0", "0xA1", "0xB1", "0x1A", "0xE1"], {
+  mime: "application/vnd.ms-outlook",
+  extension: "msg",
+});
+add("msi", ["0xD0", "0xCF", "0x11", "0xE0", "0xA1", "0xB1", "0x1A", "0xE1"], {
+  mime: "application/x-msi",
+  extension: "msi",
+});
+add("cfbf", ["0xD0", "0xCF", "0x11", "0xE0", "0xA1", "0xB1", "0x1A", "0xE1"], {
+  mime: "application/x-cfb",
+  extension: "cfb",
+});
 
 add("dex", ["0x64", "0x65", "0x78", "0x0A", "0x30", "0x33", "0x35", "0x00"]);
 
@@ -1436,6 +1447,33 @@ add(
   },
   4
 );
+
+add(
+  "avif",
+  ["0x66", "0x74", "0x79", "0x70", "0x61", "0x76", "0x69", "0x73"],
+  {
+    mime: "image/avif",
+    extension: "avif",
+  },
+  4
+);
+
+add("pcap", ["0xD4", "0xC3", "0xB2", "0xA1"], {
+  mime: "application/vnd.tcpdump.pcap",
+  extension: "pcap",
+});
+add("pcap", ["0xA1", "0xB2", "0xC3", "0xD4"], {
+  mime: "application/vnd.tcpdump.pcap",
+  extension: "pcap",
+});
+add("pcap", ["0x4D", "0x3C", "0xB2", "0xA1"], {
+  mime: "application/vnd.tcpdump.pcap",
+  extension: "pcap",
+});
+add("pcap", ["0xA1", "0xB2", "0x3C", "0x4D"], {
+  mime: "application/vnd.tcpdump.pcap",
+  extension: "pcap",
+});
 
 export const createTree = (): Tree => {
   if (pending !== null) {
