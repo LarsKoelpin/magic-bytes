@@ -618,6 +618,22 @@ describe("Tests the public API", () => {
       expect(filetypeextension(lz4)).toEqual(["lz4"]);
     });
 
+    it("detects 3GP and 3G2 by their ftyp brand at offset 4", () => {
+      const threeGp = [
+        0x00, 0x00, 0x00, 0x14, 0x66, 0x74, 0x79, 0x70, 0x33, 0x67, 0x70, 0x34,
+      ];
+      expect(filetypemime(threeGp)).toEqual(["video/3gpp"]);
+      expect(filetypeextension(threeGp)).toEqual(["3gp"]);
+      expect(filetypename(threeGp)).not.toContain("mp4");
+
+      const threeG2 = [
+        0x00, 0x00, 0x00, 0x14, 0x66, 0x74, 0x79, 0x70, 0x33, 0x67, 0x32, 0x61,
+      ];
+      expect(filetypemime(threeG2)).toEqual(["video/3gpp2"]);
+      expect(filetypeextension(threeG2)).toEqual(["3g2"]);
+      expect(filetypename(threeG2)).not.toContain("mp4");
+    });
+
     it("detects still and animated AVIF without misidentifying as mp4", () => {
       const still = getBytes("a.avif");
       expect(filetypemime(still)).toEqual(["image/avif"]);
