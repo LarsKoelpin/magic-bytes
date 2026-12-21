@@ -65,13 +65,13 @@
     "prettier": "^2.6.1",
     "prettier-plugin-organize-imports": "^2.3.4",
     "regenerator-runtime": "^0.11.1",
-    "semantic-release": "^22.0.5",
+    "rimraf": "^6.0.1",
+    "semantic-release": "^25.0.9",
     "ts-jest": "^27.0.5",
     "ts-loader": "^9.4.4",
     "ts-node": "^10.2.1",
     "typescript": "^4.3.5",
     "vite": "^4.4.9",
-    "webpack-cli": "^5.1.4",
-    "rimraf": "^6.0.1"
+    "webpack-cli": "^5.1.4"
   }
 }
