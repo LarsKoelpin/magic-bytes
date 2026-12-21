@@ -33,5 +33,5 @@ jobs:
       - name: release new version
         run: npm run semantic-release
         env:
-          GITHUB_TOKEN: ${{ secrets.GH_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # No NPM_TOKEN: npm auth uses trusted publishing (OIDC)
