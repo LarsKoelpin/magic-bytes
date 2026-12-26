@@ -150,10 +150,29 @@ add("otf", ["0x4F", "0x54", "0x54", "0x4F"], {
   mime: "font/otf",
   extension: "otf",
 });
-add("eot", ["0x50", "0x4C"], {
+const eotInfo = {
   mime: "application/vnd.ms-fontobject",
   extension: "eot",
-});
+};
+const eotGap: string[] = Array(22).fill("?");
+add(
+  "eot",
+  ["0x00", "0x00", "0x01", "0x00", ...eotGap, "0x4C", "0x50"],
+  eotInfo,
+  8
+);
+add(
+  "eot",
+  ["0x01", "0x00", "0x02", "0x00", ...eotGap, "0x4C", "0x50"],
+  eotInfo,
+  8
+);
+add(
+  "eot",
+  ["0x02", "0x00", "0x02", "0x00", ...eotGap, "0x4C", "0x50"],
+  eotInfo,
+  8
+);
 add("woff", ["0x77", "0x4F", "0x46", "0x46"], {
   mime: "font/woff",
   extension: "woff",
