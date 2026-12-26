@@ -48,32 +48,49 @@ const unique = (found: GuessedFile[]): GuessedFile[] => {
   return result;
 };
 
+type Walk = { depth: number; matches: GuessedFile[] };
+
+// Follows both the exact-byte edge and the "?" wildcard edge, because a
+// signature registered with a wildcard may share a prefix with one that has a
+// concrete byte at that position. The deepest match wins, as before; matches
+// of equal depth are combined.
+const walkNode = (
+  index: number,
+  bytes: number[] | Uint8Array | Uint8ClampedArray,
+  node: Node,
+  depth: number
+): Walk => {
+  let best: Walk = { depth: -1, matches: [] };
+  if (index >= bytes.length) {
+    return best;
+  }
+  const exact = node.bytes[toHex(bytes[index])];
+  const wildcard = node.bytes["?"];
+  for (const next of [exact, wildcard]) {
+    if (!next) {
+      continue;
+    }
+    let result: Walk = walkNode(index + 1, bytes, next, depth + 1);
+    if (result.depth === -1 && next.matches) {
+      result = { depth: depth + 1, matches: next.matches.slice(0) };
+    }
+    if (result.depth > best.depth) {
+      best = result;
+    } else if (result.depth === best.depth && result.depth !== -1) {
+      best = {
+        depth: best.depth,
+        matches: [...best.matches, ...result.matches],
+      };
+    }
+  }
+  return best;
+};
+
 const walkTree = (
   index: number,
   bytes: number[] | Uint8Array | Uint8ClampedArray,
   node: Node
-): GuessedFile[] => {
-  let step: Node = node;
-  let guessFile: GuessedFile[] = [];
-  while (true) {
-    if (index >= bytes.length) {
-      return guessFile;
-    }
-    const currentByte = toHex(bytes[index]);
-    if (step.bytes["?"] && !step.bytes[currentByte]) {
-      step = step.bytes["?"];
-    } else {
-      step = step.bytes[currentByte];
-    }
-    if (!step) {
-      return guessFile;
-    }
-    if (step && step.matches) {
-      guessFile = step.matches.slice(0);
-    }
-    index += 1;
-  }
-};
+): GuessedFile[] => walkNode(index, bytes, node, 0).matches;
 
 const isSvg = (bytes: number[] | Uint8Array | Uint8ClampedArray): boolean => {
   let i = bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf ? 3 : 0;
