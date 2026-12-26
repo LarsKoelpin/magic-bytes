@@ -663,6 +663,43 @@ describe("Tests the public API", () => {
       expect(filetypemime(truncated)).toEqual(["video/mp4"]);
       expect(filetypename(truncated)).toContain("mp4");
     });
+
+    it("detects EOT fonts by version at offset 8 and little-endian magic at offset 34 without matching PL text", () => {
+      const makeEot = (version: number[]) => {
+        const header = new Array(36).fill(0x00);
+        header.splice(0, 4, 0x40, 0x10, 0x00, 0x00); // EOTSize
+        header.splice(4, 4, 0x00, 0x10, 0x00, 0x00); // FontDataSize
+        header.splice(8, 4, ...version); // Version (LE)
+        header.splice(28, 4, 0x90, 0x01, 0x00, 0x00); // Weight = 400 (LE)
+        header.splice(34, 2, 0x4c, 0x50); // MagicNumber 0x504C (LE)
+        return header;
+      };
+
+      const expected = [
+        {
+          typename: "eot",
+          mime: "application/vnd.ms-fontobject",
+          extension: "eot",
+        },
+      ];
+
+      expect(filetypeinfo(makeEot([0x00, 0x00, 0x01, 0x00]))).toEqual(expected);
+      expect(filetypeinfo(makeEot([0x01, 0x00, 0x02, 0x00]))).toEqual(expected);
+      expect(filetypeinfo(makeEot([0x02, 0x00, 0x02, 0x00]))).toEqual(expected);
+
+      expect(filetypename(toBytes("PLEASE READ THIS"))).toEqual([]);
+      expect(
+        filetypename(toBytes("0123456789012345678901234567890123LP"))
+      ).toEqual([]);
+      expect(
+        filetypename(makeEot([0x01, 0x00, 0x02, 0x00]).slice(0, 35))
+      ).toEqual([]);
+
+      const wrongByteOrder = makeEot([0x01, 0x00, 0x02, 0x00]);
+      wrongByteOrder[34] = 0x50;
+      wrongByteOrder[35] = 0x4c;
+      expect(filetypename(wrongByteOrder)).toEqual([]);
+    });
   });
 
   it("detects pcap captures in microsecond and nanosecond byte orders", () => {
