@@ -170,6 +170,15 @@ describe("Tests the public API", () => {
     expect(result).not.toContain("wildtail");
   });
 
+  it("matches a wildcard signature that shares a prefix with a specific-byte signature", () => {
+    register("wildmid", ["0x57", "0x4d", "?", "0x43"]);
+    register("specmid", ["0x57", "0x4d", "0x42", "0x44"]);
+    expect(filetypename([0x57, 0x4d, 0x58, 0x43])).toContain("wildmid");
+    expect(filetypename([0x57, 0x4d, 0x42, 0x43])).toContain("wildmid");
+    expect(filetypename([0x57, 0x4d, 0x42, 0x44])).toContain("specmid");
+    expect(filetypename([0x57, 0x4d, 0x42, 0x44])).not.toContain("wildmid");
+  });
+
   it("filetypemime", () => {
     const bytes = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
     const result = filetypemime(bytes);
