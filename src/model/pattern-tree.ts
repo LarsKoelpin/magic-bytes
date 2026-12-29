@@ -1132,11 +1132,11 @@ add("tar.gz", ["0x1F", "0x8B"], {
 });
 
 add("xz", ["0xFD", "0x37", "0x7A", "0x58", "0x5A", "0x00", "0x00"], {
-  mime: "application/gzip",
+  mime: "application/x-xz",
   extension: "xz",
 });
 add("tar.xz", ["0xFD", "0x37", "0x7A", "0x58", "0x5A", "0x00", "0x00"], {
-  mime: "application/gzip",
+  mime: "application/x-xz",
   extension: "tar.xz",
 });
 
