@@ -643,6 +643,17 @@ describe("Tests the public API", () => {
       expect(filetypename(threeG2)).not.toContain("mp4");
     });
 
+    it("detects 10-bit HEIC (heix brand) without misidentifying as mp4", () => {
+      const heix = [
+        0x00, 0x00, 0x00, 0x24, 0x66, 0x74, 0x79, 0x70, 0x68, 0x65, 0x69, 0x78,
+        0x00, 0x00, 0x00, 0x00,
+      ];
+      expect(filetypemime(heix)).toEqual(["image/heif"]);
+      expect(filetypeextension(heix)).toEqual(["heic"]);
+      expect(filetypename(heix)).toContain("heif");
+      expect(filetypename(heix)).not.toContain("mp4");
+    });
+
     it("detects still and animated AVIF without misidentifying as mp4", () => {
       const still = getBytes("a.avif");
       expect(filetypemime(still)).toEqual(["image/avif"]);
