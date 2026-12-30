@@ -735,6 +735,13 @@ describe("Tests the public API", () => {
     );
   });
 
+  it("detects CRC-protected MP3 files without an ID3 tag", () => {
+    const header = [0xff, 0xfa, 0x50, 0xc4, 0xad, 0x82, 0x00, 0x03];
+    expect(filetypeinfo(header)).toEqual([
+      { typename: "mp3", mime: "audio/mpeg", extension: "mp3" },
+    ]);
+  });
+
   it("detects cfbf containers with doc, xls, ppt, msg, and msi", () => {
     const cfbf = [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1];
     expect(filetypeinfo(cfbf)).toEqual([
