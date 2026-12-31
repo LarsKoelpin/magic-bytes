@@ -110,6 +110,20 @@ describe("Tests the public API", () => {
     });
   });
 
+  it("detects webm as both audio and video", () => {
+    // EBML header with DocType "webm"
+    const bytes = [
+      0x1a, 0x45, 0xdf, 0xa3, 0x9f, 0x42, 0x86, 0x81, 0x01, 0x42, 0xf7, 0x81,
+      0x01, 0x42, 0xf2, 0x81, 0x04, 0x42, 0xf3, 0x81, 0x08, 0x42, 0x82, 0x84,
+      0x77, 0x65, 0x62, 0x6d,
+    ];
+    const result = filetypeinfo(bytes).filter((e) => e.typename === "webm");
+    expect(result).toEqual([
+      { typename: "webm", mime: "audio/webm", extension: "webm" },
+      { typename: "webm", mime: "video/webm", extension: "webm" },
+    ]);
+  });
+
   describe("detects mov", () => {
     it("detects mov (moov)", () => {
       const bytes = getBytes("a.moov.mov");
