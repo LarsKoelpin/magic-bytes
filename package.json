@@ -1,6 +1,6 @@
 {
   "name": "magic-bytes.js",
-  "version": "1.14.6",
+  "version": "1.14.7",
   "main": "./dist/index.js",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
