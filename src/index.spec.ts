@@ -41,6 +41,14 @@ describe("Tests the public API", () => {
     expect(result.typename).toBe("tar");
   });
 
+  it("reports the XZ MIME type for both xz and tar.xz", () => {
+    const bytes = [0xfd, 0x37, 0x7a, 0x58, 0x5a, 0x00, 0x00, 0x04];
+    expect(filetypemime(bytes)).toStrictEqual([
+      "application/x-xz",
+      "application/x-xz",
+    ]);
+  });
+
   it("detects apng", () => {
     const bytes = getBytes("a.apng");
     const result = filetypeinfo(bytes);
