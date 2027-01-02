@@ -229,6 +229,34 @@ describe("Tests the public API", () => {
     expect(result).toEqual([]);
   });
 
+  it("filetypeextension has no leading dot", () => {
+    expect(filetypeextension(getBytes("a.json"))).toEqual(["json"]);
+    expect(filetypeextension(getBytes("a_array.json"))).toEqual(["json"]);
+    expect(filetypeextension(getBytes("a.ps"))).toEqual(["ps"]);
+    expect(filetypeextension(getBytes("a.sqlite"))).toEqual([
+      "sqlite",
+      "sqlite3",
+    ]);
+    expect(filetypeextension([0x7f, 0x45, 0x4c, 0x46])).toEqual(["elf"]);
+    expect(
+      filetypeextension([0x52, 0x65, 0x63, 0x65, 0x69, 0x76, 0x65, 0x64, 0x3a])
+    ).toEqual(["eml"]);
+  });
+
+  it("reports the same mime and extension for every Mach-O magic", () => {
+    const expected = [
+      {
+        typename: "Mach-O",
+        mime: "application/x-mach-binary",
+        extension: "o",
+      },
+    ];
+    expect(filetypeinfo([0xfe, 0xed, 0xfa, 0xce])).toEqual(expected);
+    expect(filetypeinfo([0xfe, 0xed, 0xfa, 0xcf])).toEqual(expected);
+    expect(filetypeinfo([0xce, 0xfa, 0xed, 0xfe])).toEqual(expected);
+    expect(filetypeinfo([0xcf, 0xfa, 0xed, 0xfe])).toEqual(expected);
+  });
+
   it("detects utf8", () => {
     const file = getBytes("a.utf8");
     const result = filetypemime(file);

@@ -625,7 +625,7 @@ add("class", ["0xCA", "0xFE", "0xBA", "0xBE"]);
 
 add("ps", ["0x25", "0x21", "0x50", "0x53"], {
   mime: "application/postscript",
-  extension: ".ps",
+  extension: "ps",
 });
 add("pdf", ["0x25", "0x50", "0x44", "0x46"], {
   mime: "application/pdf",
@@ -1421,49 +1421,49 @@ add("WebVTT", ["0x57", "0x45", "0x42", "0x56", "0x54", "0x54", "0x09"], {
 
 add("Json", ["0x7B"], {
   mime: "application/json",
-  extension: ".json",
+  extension: "json",
 });
 
 add("Json", ["0x5B"], {
   mime: "application/json",
-  extension: ".json",
+  extension: "json",
 });
 
 add("ELF", ["0x7F", "0x45", "0x4C", "0x46"], {
   mime: "application/x-executable",
-  extension: ".elf",
+  extension: "elf",
 });
 
 add("Mach-O", ["0xFE", "0xED", "0xFA", "0xCE"], {
   mime: "application/x-mach-binary",
-  extension: ".o",
+  extension: "o",
 });
 
 add("Mach-O", ["0xFE", "0xED", "0xFA", "0xCF"], {
-  mime: "application/x-executable",
-  extension: "elf",
+  mime: "application/x-mach-binary",
+  extension: "o",
 });
 
 add("Mach-O", ["0xCE", "0xFA", "0xED", "0xFE"], {
   mime: "application/x-mach-binary",
-  extension: ".o",
+  extension: "o",
 });
 
 add("Mach-O", ["0xCF", "0xFA", "0xED", "0xFE"], {
   mime: "application/x-mach-binary",
-  extension: ".o",
+  extension: "o",
 });
 
 add("sqlite", ["0x53","0x51","0x4C","0x69","0x74","0x65","0x20","0x66","0x6F","0x72","0x6D","0x61","0x74","0x20","0x33","0x00"],
 {
 	mime: "application/vnd.sqlite3",
-	extension: ".sqlite",
+	extension: "sqlite",
 });
 
 add("sqlite", ["0x53","0x51","0x4C","0x69","0x74","0x65","0x20","0x66","0x6F","0x72","0x6D","0x61","0x74","0x20","0x33","0x00"],
 {
 	mime: "application/vnd.sqlite3",
-	extension: ".sqlite3",
+	extension: "sqlite3",
 });
 
 add(
@@ -1471,7 +1471,7 @@ add(
   ["0x52", "0x65", "0x63", "0x65", "0x69", "0x76", "0x65", "0x64", "0x3A"],
   {
     mime: "message/rfc822",
-    extension: ".eml",
+    extension: "eml",
   }
 );
 
